@@ -1,0 +1,10 @@
+# Claude Code files (kept local, never published)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Build output
+build/
+
+# Research notes (kept local, never published)
+NOTES.md

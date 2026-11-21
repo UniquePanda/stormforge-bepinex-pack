@@ -1,0 +1,87 @@
+# BepInEx Pack for Stormforge
+
+AI disclaimer: Claude Code is used in developing this pack. See section **AI Usage** below.
+
+Makes [BepInEx 6](https://github.com/BepInEx/BepInEx) (IL2CPP, bleeding edge) work with
+[Stormforge](https://store.steampowered.com/app/2826790/) (Unity 6000.3.28f1, IL2CPP, metadata v39).
+
+Stock BepInEx 6.0.0-be.793 does not run out of the box on this game. Two issues need to be fixed:
+
+1. **Missing Unity base libraries.** `unity.bepinex.dev` has no package for Unity 6000.3.28 (HTTP 404),
+   so interop generation fails. The closest available version (6000.3.26) works fine.
+2. **Crash right after `Chainloader startup complete`** with `Fatal error. Internal CLR error. (0x80131506)`.
+   Il2CppInterop resolves `Class::GetDefaultFieldValue` to the wrong address because Unity 6000.3 inlines
+   `Field::GetDefaultFieldValue` into `Field::StaticGetValue`, and then hooks the middle of an unrelated function.
+   See [Il2CppInterop#283](https://github.com/BepInEx/Il2CppInterop/issues/283). This pack ships
+   Il2CppInterop.Runtime built with [Il2CppInterop PR #291](https://github.com/BepInEx/Il2CppInterop/pull/291)
+   applied. The PR was merged upstream on 2026-12-02 (Il2CppInterop 1.6.0), but no BepInEx
+   build ships it yet. When BepInEx ships an Il2CppInterop that includes PR #291, step 2 of the
+   installation is no longer needed.
+
+## Installation (manual)
+
+1. Download `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip` from
+   <https://builds.bepinex.dev/projects/bepinex_be> and extract it into the game folder
+   (next to `Stormforge.exe`).
+2. Replace `BepInEx/core/Il2CppInterop.Runtime.dll` with the patched one from this pack.
+3. In `BepInEx/config/BepInEx.cfg` (created on first start, or copy it in beforehand), set:
+   ```ini
+   [IL2CPP]
+   UnityBaseLibrariesSource = https://unity.bepinex.dev/libraries/6000.3.26.zip
+   ```
+4. Start the game. The first start takes a minute or two while interop assemblies are generated.
+   `BepInEx/LogOutput.log` should end with `Chainloader startup complete`, and the game should reach the main menu.
+
+## Building the patched DLL
+
+Requirements: git, .NET SDK 8 or newer.
+
+```bash
+./build.sh
+```
+
+The script checks out Il2CppInterop at the commit shipped with BepInEx be.793 (`dbda1cb`), applies
+everything in `patches/` and writes `build/Il2CppInterop.Runtime.dll`.
+
+## Verifying
+
+With disk log level `Debug` or `All`, the log should contain:
+
+```
+Field::GetDefaultFieldValue is inlined into Field::StaticGetValue
+Class::GetDefaultFieldValue found: 0x...
+```
+
+The resolved address must be 16-byte aligned (ends in `0`). If it is not, the fix did not apply
+and the game will crash.
+
+## Compatibility
+
+| Component | Version |
+|---|---|
+| Stormforge | Early Access, Unity 6000.3.28f1 (build of 2026-12-04) |
+| BepInEx | 6.0.0-be.793+dbc82f0 |
+| Il2CppInterop | 1.5.3 (`dbda1cb`) + PR #291 |
+
+The game version is the one that this was last tested with. It's very likely that newer versions still work, so feel free to give it a try.
+
+## License
+
+- This repository (`build.sh`, documentation) is licensed under the MIT License, see [LICENSE](LICENSE).
+- The files in `patches/` are modifications of Il2CppInterop and are licensed under LGPL-3.0,
+  see [patches/LICENSE-LGPL-3.0](patches/LICENSE-LGPL-3.0).
+- BepInEx is licensed under LGPL-2.1.
+- Il2CppInterop is licensed under LGPL-3.0. The patched `Il2CppInterop.Runtime.dll` is a modified build;
+  the full modification is in `patches/` and can be rebuilt with `build.sh`.
+
+## Credits
+
+- [BepInEx](https://github.com/BepInEx/BepInEx) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) by the BepInEx team and contributors.
+- The patch in `patches/il2cppinterop-pr291.diff` is taken from
+  [Il2CppInterop PR #291](https://github.com/BepInEx/Il2CppInterop/pull/291) by HardHeadHackerHead.
+
+## AI Usage
+I (UniquePanda) heavily rely on Claude Code when creating mods in my free time.
+I'm a professional software developer in my day job. There I read every line the AI writes.
+For fun and free-time projects, I accept AI-written code that "just works" without necessarily reviewing everything to the last detail.
+I still look at the code and steer the AI in the desired direction, but I don't apply the same standards I use for my professional work.
