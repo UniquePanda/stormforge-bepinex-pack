@@ -18,7 +18,13 @@ Stock BepInEx 6.0.0-be.793 does not run out of the box on this game. Two issues 
    build ships it yet. When BepInEx ships an Il2CppInterop that includes PR #291, step 2 of the
    installation is no longer needed.
 
-## Installation (manual)
+## Installation
+
+Download `BepInExPack_Stormforge-<version>.zip` (Nexus Mods / GitHub releases) and extract the whole
+archive into the game folder, next to `Stormforge.exe`. It contains everything below, already set up.
+Start the game; the first start takes a minute or two while interop assemblies are generated.
+
+## Installation (manual, without the pack ZIP)
 
 1. Download `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip` from
    <https://builds.bepinex.dev/projects/bepinex_be> and extract it into the game folder
@@ -43,6 +49,22 @@ Requirements: git, .NET SDK 8 or newer.
 The script checks out Il2CppInterop at the commit shipped with BepInEx be.793 (`dbda1cb`), applies
 everything in `patches/` and writes `build/Il2CppInterop.Runtime.dll`.
 
+## Building the release ZIP
+
+Requirements: git, curl, zip, unzip, .NET SDK 8 or newer.
+
+```bash
+./package.sh
+```
+
+Runs `build.sh` if needed, downloads the official BepInEx build (SHA-256 verified), swaps in the patched
+`Il2CppInterop.Runtime.dll`, adds the preconfigured `config/BepInEx.cfg` and license texts, and writes
+`dist/BepInExPack_Stormforge-<version>.zip`. The pack version is set in `package.sh`.
+
+The shipped config differs from the BepInEx defaults in two settings:
+`[IL2CPP] UnityBaseLibrariesSource` (pinned to 6000.3.26) and `[Logging.Disk] LogLevels` (adds `Debug`,
+so the log shows whether the fix applied).
+
 ## Verifying
 
 With disk log level `Debug` or `All`, the log should contain:
@@ -54,6 +76,8 @@ Class::GetDefaultFieldValue found: 0x...
 
 The resolved address must be 16-byte aligned (ends in `0`). If it is not, the fix did not apply
 and the game will crash.
+
+The warning `Class::Init signatures have been exhausted, using a substitute!` is expected and harmless.
 
 ## Compatibility
 

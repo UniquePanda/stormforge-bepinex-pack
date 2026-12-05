@@ -8,3 +8,6 @@ build/
 
 # Research notes (kept local, never published)
 NOTES.md
+
+# Release output
+dist/
