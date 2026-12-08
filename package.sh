@@ -2,7 +2,10 @@
 # Builds the release ZIP of the BepInEx Pack for Stormforge.
 #
 # Downloads the official BepInEx build (checksum-verified), replaces Il2CppInterop.Runtime.dll with the
-# patched build from build.sh, adds the preconfigured BepInEx.cfg, license texts and a README.
+# patched build from build.sh, adds the modded-notice plugin (plugin/), the preconfigured BepInEx.cfg,
+# license texts and a README.
+# Building the plugin needs a game folder with BepInEx installed and started once (interop assemblies);
+# set STORMFORGE_DIR if it is not found automatically.
 # Output: dist/BepInExPack_Stormforge-<version>.zip (extract into the game folder, next to Stormforge.exe)
 set -euo pipefail
 
@@ -25,7 +28,16 @@ if [ ! -f "$PATCHED_DLL" ]; then
     "$ROOT/build.sh"
 fi
 
-# 2. Official BepInEx build (cached, checksum-verified)
+# 2. Notice plugin (needs a game folder with BepInEx interop assemblies, see plugin/ModdedNotice.csproj)
+PLUGIN_VERSION="$(sed -n 's/.*PluginVersion = "\(.*\)";.*/\1/p' "$ROOT/plugin/Plugin.cs")"
+if [ "$PLUGIN_VERSION" != "$PACK_VERSION" ]; then
+    echo "Version mismatch: PACK_VERSION=$PACK_VERSION, plugin/Plugin.cs PluginVersion=$PLUGIN_VERSION" >&2
+    exit 1
+fi
+dotnet build "$ROOT/plugin/ModdedNotice.csproj" -c Release -nologo -v quiet ${STORMFORGE_DIR:+-p:StormforgeDir="$STORMFORGE_DIR"}
+PLUGIN_DLL="$ROOT/plugin/bin/Release/BepInExPack_Stormforge.ModdedNotice.dll"
+
+# 3. Official BepInEx build (cached, checksum-verified)
 mkdir -p "$CACHE"
 BEPINEX_ZIP="$CACHE/BepInEx-$BEPINEX_VERSION.zip"
 if [ ! -f "$BEPINEX_ZIP" ]; then
@@ -35,12 +47,15 @@ if [ ! -f "$BEPINEX_ZIP" ]; then
 fi
 echo "$BEPINEX_SHA256  $BEPINEX_ZIP" | sha256sum --check --quiet
 
-# 3. Stage
+# 4. Stage
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 unzip -q "$BEPINEX_ZIP" -d "$STAGE"
 
 cp "$PATCHED_DLL" "$STAGE/BepInEx/core/Il2CppInterop.Runtime.dll"
+
+mkdir -p "$STAGE/BepInEx/plugins/BepInExPack_Stormforge"
+cp "$PLUGIN_DLL" "$STAGE/BepInEx/plugins/BepInExPack_Stormforge/"
 
 mkdir -p "$STAGE/BepInEx/config"
 # BepInEx writes its config with CRLF line endings on Windows; ship it the same way.
@@ -54,7 +69,7 @@ cp "$ROOT/patches/LICENSE-LGPL-3.0"      "$LIC/Il2CppInterop-LGPL-3.0.txt"
 sed -e "s/{PACK_VERSION}/$PACK_VERSION/g" -e "s/{BEPINEX_VERSION}/$BEPINEX_VERSION/g" \
     "$ROOT/package/README.txt" | sed 's/$/\r/' > "$STAGE/BepInExPack_Stormforge/README.txt"
 
-# 4. Zip (contents at the archive root, so it extracts straight into the game folder)
+# 5. Zip (contents at the archive root, so it extracts straight into the game folder)
 mkdir -p "$DIST"
 rm -f "$DIST/$ZIP_NAME"
 (cd "$STAGE" && zip -q -r -X "$DIST/$ZIP_NAME" .)

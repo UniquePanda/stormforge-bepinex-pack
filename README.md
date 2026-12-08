@@ -14,9 +14,21 @@ Stock BepInEx 6.0.0-be.793 does not run out of the box on this game. Two issues 
    `Field::GetDefaultFieldValue` into `Field::StaticGetValue`, and then hooks the middle of an unrelated function.
    See [Il2CppInterop#283](https://github.com/BepInEx/Il2CppInterop/issues/283). This pack ships
    Il2CppInterop.Runtime built with [Il2CppInterop PR #291](https://github.com/BepInEx/Il2CppInterop/pull/291)
-   applied. The PR was merged upstream on 2026-12-02 (Il2CppInterop 1.6.0), but no BepInEx
-   build ships it yet. When BepInEx ships an Il2CppInterop that includes PR #291, step 2 of the
+   applied. The fix was released in Il2CppInterop 1.6.0 on 2026-12-06, but no BepInEx build
+   ships it yet (be.793 still uses 1.5.3). When BepInEx ships an Il2CppInterop that includes PR #291, step 2 of the
    installation is no longer needed.
+
+## Modded notice
+
+The pack includes a small plugin (`plugin/`, installed to `BepInEx/plugins/BepInExPack_Stormforge/`) so that
+issues caused by mods don't end up with the game developers unnoticed:
+
+- a notice in the main menu: modded game, number of plugins, please reproduce issues without mods first
+- a notice above the game's bug report form, and a visible `[Modded: BepInEx Pack for Stormforge <version>; plugins: ...]`
+  line prefilled in its description (the player can still edit it)
+
+The plugin only adds UI elements and that line; it does not change game state. It also logs the pack version
+(`Loading [BepInEx Pack for Stormforge <version>]`).
 
 ## Installation
 
@@ -51,15 +63,20 @@ everything in `patches/` and writes `build/Il2CppInterop.Runtime.dll`.
 
 ## Building the release ZIP
 
-Requirements: git, curl, zip, unzip, .NET SDK 8 or newer.
+Requirements: git, curl, zip, unzip, .NET SDK 8 or newer, a game folder with BepInEx (see below).
 
 ```bash
 ./package.sh
 ```
 
-Runs `build.sh` if needed, downloads the official BepInEx build (SHA-256 verified), swaps in the patched
+Runs `build.sh` if needed, builds the notice plugin, downloads the official BepInEx build (SHA-256 verified), swaps in the patched
 `Il2CppInterop.Runtime.dll`, adds the preconfigured `config/BepInEx.cfg` and license texts, and writes
-`dist/BepInExPack_Stormforge-<version>.zip`. The pack version is set in `package.sh`.
+`dist/BepInExPack_Stormforge-<version>.zip`. The pack version is set in `package.sh` and must match
+`PluginVersion` in `plugin/Plugin.cs` (checked by the script).
+
+Building the plugin needs a Stormforge installation with BepInEx that has been started once (the plugin
+compiles against the generated `BepInEx/interop` assemblies). It is found via `../stormforge` or the default
+Steam path; otherwise set `STORMFORGE_DIR=/path/to/Stormforge`.
 
 The shipped config differs from the BepInEx defaults in two settings:
 `[IL2CPP] UnityBaseLibrariesSource` (pinned to 6000.3.26) and `[Logging.Disk] LogLevels` (adds `Debug`,

@@ -9,6 +9,12 @@ Contents:
   (Il2CppInterop PR #291)
 - BepInEx/config/BepInEx.cfg: preconfigured (Unity base libraries pinned to 6000.3.26,
   debug messages in the disk log)
+- BepInEx/plugins/BepInExPack_Stormforge/: small plugin that marks the game as modded:
+  a notice in the main menu, and a notice plus a "[Modded: ...]" line (pack version and
+  installed plugins) prefilled in the game's bug report form. The line is visible and can be
+  edited, it only helps the developers tell modded reports apart.
+
+Please do not report issues to Roboto Games unless they also happen without mods.
 
 Installation
 ------------
@@ -34,6 +40,8 @@ Troubleshooting
 - The warning "Class::Init signatures have been exhausted, using a substitute!" in the log
   is expected and harmless.
 - After a game update, BepInEx regenerates the interop assemblies on the next start.
+- If the game crashes after an update, remove or rename winhttp.dll to start it without mods,
+  then check for updates of this pack and your mods.
 
 Source, build script and issue tracker:
 https://github.com/UniquePanda/stormforge-bepinex-pack

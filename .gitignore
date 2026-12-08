@@ -11,3 +11,7 @@ NOTES.md
 
 # Release output
 dist/
+
+# .NET build output
+bin/
+obj/
