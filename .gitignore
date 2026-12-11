@@ -15,3 +15,6 @@ dist/
 # .NET build output
 bin/
 obj/
+
+# Nexus mod page texts (kept local)
+nexus/

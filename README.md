@@ -32,7 +32,8 @@ The plugin only adds UI elements and that line; it does not change game state. I
 
 ## Installation
 
-Download `BepInExPack_Stormforge-<version>.zip` (Nexus Mods / GitHub releases) and extract the whole
+Download `BepInExPack_Stormforge-<version>.zip` ([Nexus Mods](https://www.nexusmods.com/stormforge/mods/1) /
+[GitHub releases](https://github.com/UniquePanda/stormforge-bepinex-pack/releases)) and extract the whole
 archive into the game folder, next to `Stormforge.exe`. It contains everything below, already set up.
 Start the game; the first start takes a minute or two while interop assemblies are generated.
 
